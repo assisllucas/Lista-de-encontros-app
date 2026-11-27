@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nossos Roteiros</title>
+
+  <!-- Configurações de App / Tela Inicial (Android & iOS) -->
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="application-name" content="Nossos Roteiros" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nossos Roteiros" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- Ícones SVG de fallback imediato -->
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23f43f5e'/%3E%3Cstop offset='100%25' stop-color='%23be123c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M256 112c-56 0-102 45-102 101 0 74 102 187 102 187s102-113 102-187c0-56-46-101-102-101z' fill='%23ffffff'/%3E%3Cpath d='M256 248c-22-18-44-36-44-56 0-14 11-25 25-25 9 0 16 5 19 12 3-7 10-12 19-12 14 0 25 11 25 25 0 20-22 38-44 56z' fill='%23f43f5e'/%3E%3C/svg%3E" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="manifestLink" rel="manifest" href="" />
+
+  <!-- SheetJS para exportação em Excel (.xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-surface-hover: #273549;
+      --bg-chat-bot: #1e293b;
+      --bg-chat-user: #e11d48;
+      --accent: #f43f5e;
+      --accent-hover: #e11d48;
+      --accent-soft: rgba(244, 63, 94, 0.15);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.15);
+      --warning: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: #090d16;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    .app-container {
+      max-width: 760px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-main);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    header {
+      padding: 12px 14px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .brand-info {
+      min-width: 0;
+    }
+
+    .brand-info h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-info p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      background-color: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 480px) {
+      header {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .brand-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+      }
+
+      .brand-info h1 {
+        font-size: 0.94rem;
+      }
+
+      .brand-info p {
+        font-size: 0.68rem;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .header-actions .btn-header {
+        flex: 1;
+        justify-content: center;
+        padding: 7px 9px;
+        font-size: 0.75rem;
+      }
+
+      .item-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .item-actions {
+        justify-content: flex-end;
+        border-top: 1px solid rgba(51, 65, 85, 0.55);
+        padding-top: 8px;
+      }
+
+      .stats-grid {
+        gap: 6px;
+      }
+
+      .stat-card {
+        padding: 10px 6px;
+      }
+
+      .stat-value {
+        font-size: 1.15rem;
+      }
+
+      .modal-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-header:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-header:active {
+      transform: scale(0.97);
+    }
+
+    .btn-header.secondary {
+      background-color: var(--bg-main);
+      color: var(--text-muted);
+      border-color: var(--border);
+      padding: 8px 10px;
+    }
+
+    .btn-header.secondary:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+      background-color: var(--bg-surface-hover);
+    }
+
+    .nav-tabs {
+      display: flex;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+
+    .nav-tab {
+      flex: 1;
+      padding: 11px 8px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .badge-count {
+      background-color: var(--bg-main);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab.active .badge-count {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+
+    .view-section {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .view-section.active {
+      display: flex;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: var(--radius-lg);
+      font-size: 0.9rem;
+      line-height: 1.48;
+      word-wrap: break-word;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background-color: var(--bg-chat-bot);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      color: var(--text-main);
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background-color: var(--bg-chat-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-time {
+      display: block;
+      font-size: 0.68rem;
+      opacity: 0.7;
+      margin-top: 5px;
+      text-align: right;
+    }
+
+    .msg ul {
+      margin: 6px 0 2px 18px;
+    }
+
+    .msg li {
+      margin-bottom: 4px;
+    }
+
+    .quick-chips {
+      display: flex;
+      gap: 8px;
+      padding: 8px 14px;
+      overflow-x: auto;
+      background-color: var(--bg-main);
+      border-top: 1px solid rgba(51, 65, 85, 0.5);
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+
+    .quick-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      white-space: nowrap;
+      background-color: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    .chip.danger:hover {
+      color: #fca5a5;
+      border-color: #ef4444;
+    }
+
+    .chat-input-bar {
+      padding: 10px 14px;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 11px 15px;
+      border-radius: 99px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input-bar input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-send {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--accent);
+      color: #fff;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.15s, background-color 0.2s;
+    }
+
+    .btn-send:hover {
+      background-color: var(--accent-hover);
+      transform: scale(1.04);
+    }
+
+    .filters-bar {
+      padding: 12px 16px;
+      background-color: var(--bg-main);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .items-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .item-card.done {
+      opacity: 0.85;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .item-card.done .item-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .cat-tag {
+      background-color: var(--bg-main);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .status-tag {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .status-tag.pending {
+      background-color: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+    }
+
+    .status-tag.done {
+      background-color: var(--success-soft);
+      color: var(--success);
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .btn-icon.check:hover, .btn-icon.check.active {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-icon.edit-date:hover {
+      background-color: #3b82f6;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .btn-icon.delete:hover {
+      background-color: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      font-size: 1.05rem;
+    }
+
+    .btn-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-card.green .stat-value {
+      color: var(--success);
+    }
+
+    .stat-card.amber .stat-value {
+      color: var(--warning);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cat-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-pill-stat {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .cat-pill-stat strong {
+      color: var(--text-main);
+    }
+
+    .report-preview {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .report-preview h3 {
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      color: var(--warning);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .report-group {
+      margin-bottom: 10px;
+    }
+
+    .report-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .report-group strong {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .report-group ul {
+      list-style: none;
+      padding-left: 6px;
+    }
+
+    .report-group li::before {
+      content: "• ";
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-action {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-action:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-action.excel {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-action.excel:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-action.danger {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-action.danger:hover {
+      background-color: rgba(239, 68, 68, 0.15);
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    .backup-row {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .backup-row p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .backup-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .app-icon-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .app-icon-preview-box img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .app-icon-preview-box p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <div class="brand">
+      <div class="brand-icon" aria-label="Logo Nossos Roteiros">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 10C22.6 10 15 17.5 15 26.8C15 39.2 32 55 32 55C32 55 49 39.2 49 26.8C49 17.5 41.4 10 32 10Z" fill="#FFFFFF"/>
+          <path d="M32 33.5C28.2 30.4 24.4 27.3 24.4 23.8C24.4 21.4 26.3 19.5 28.7 19.5C30.2 19.5 31.4 20.3 32 21.5C32.6 20.3 33.8 19.5 35.3 19.5C37.7 19.5 39.6 21.4 39.6 23.8C39.6 27.3 35.8 30.4 32 33.5Z" fill="#F43F5E"/>
+        </svg>
+      </div>
+      <div class="brand-info">
+        <h1>Nossos Roteiros</h1>
+        <p id="headerSubtitle">0 pendentes • 0 concluídos</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-header secondary" onclick="clearChatOnly()" title="Limpar conversa do chat (mantém seus roteiros salvos)">
+        🧹 Limpar Chat
+      </button>
+      <button class="btn-header" onclick="openReportModal()">
+        📊 Relatório
+      </button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" id="tabChatBtn" onclick="switchTab('chat')">
+      💬 Chat Assistente
+    </button>
+    <button class="nav-tab" id="tabListBtn" onclick="switchTab('list')">
+      📋 Roteiros <span class="badge-count" id="totalBadge">0</span>
+    </button>
+  </nav>
+
+  <!-- ABA 1: CHAT -->
+  <section class="view-section active" id="viewChat">
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <div class="quick-chips">
+      <button class="chip" onclick="sendQuickCommand('Sorteia um rolê')">🎲 Sorteia um rolê (Locais)</button>
+      <button class="chip" onclick="sendQuickCommand('O que falta fazer?')">⏳ O que falta?</button>
+      <button class="chip" onclick="sendQuickCommand('O que já fizemos?')">✅ Já fizemos</button>
+      <button class="chip" onclick="sendQuickCommand('Filmes pendentes')">🎬 Filmes</button>
+      <button class="chip" onclick="sendQuickCommand('Restaurantes pendentes')">🍽️ Restaurantes</button>
+      <button class="chip" onclick="sendQuickCommand('Passeios pendentes')">🏞️ Passeios</button>
+      <button class="chip" onclick="sendQuickCommand('Como colocar na tela inicial?')">📲 Ícone no celular</button>
+      <button class="chip" onclick="sendQuickCommand('Como funciona?')">❓ Ajuda</button>
+      <button class="chip danger" onclick="clearChatOnly()">🧹 Limpar chat</button>
+    </div>
+
+    <form class="chat-input-bar" onsubmit="handleChatSubmit(event)">
+      <input
+        type="text"
+        id="chatInput"
+        placeholder="Converse, sorteie um local ou anote um roteiro..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn-send" title="Enviar">➤</button>
+    </form>
+  </section>
+
+  <!-- ABA 2: PAINEL VISUAL -->
+  <section class="view-section" id="viewList">
+    <div class="filters-bar">
+      <div class="filter-row" id="statusFilters">
+        <button class="filter-pill active" data-status="all" onclick="setStatusFilter('all', this)">Todos</button>
+        <button class="filter-pill" data-status="pending" onclick="setStatusFilter('pending', this)">⏳ Falta Fazer</button>
+        <button class="filter-pill" data-status="done" onclick="setStatusFilter('done', this)">✅ Já Fizemos</button>
+      </div>
+      <div class="filter-row" id="categoryFilters">
+        <button class="filter-pill active" data-cat="all" onclick="setCategoryFilter('all', this)">Todas Categorias</button>
+        <button class="filter-pill" data-cat="Filme" onclick="setCategoryFilter('Filme', this)">🎬 Filme</button>
+        <button class="filter-pill" data-cat="Série" onclick="setCategoryFilter('Série', this)">📺 Série</button>
+        <button class="filter-pill" data-cat="Restaurante" onclick="setCategoryFilter('Restaurante', this)">🍽️ Restaurante</button>
+        <button class="filter-pill" data-cat="Passeio/Lugar" onclick="setCategoryFilter('Passeio/Lugar', this)">🏞️ Passeio/Lugar</button>
+        <button class="filter-pill" data-cat="Outro" onclick="setCategoryFilter('Outro', this)">✨ Outro</button>
+      </div>
+    </div>
+
+    <div class="items-list" id="itemsList"></div>
+  </section>
+</div>
+
+<!-- MODAL: RELATÓRIO E EXPORTAÇÃO -->
+<div class="modal-backdrop" id="reportModal" onclick="closeReportModalOnBackdrop(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>📊 Relatório & Exportação</h2>
+      <button class="btn-close" onclick="closeReportModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-value" id="statPending">0</div>
+          <div class="stat-label">Falta Fazer</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-value" id="statPercent">0%</div>
+          <div class="stat-label">Concluído</div>
+        </div>
+      </div>
+
+      <div class="cat-summary" id="categoryStatsSummary"></div>
+
+      <div class="report-preview" id="reportPreviewContent"></div>
+
+      <div class="modal-actions">
+        <button class="btn-action" onclick="copyPendingReport()">
+          📋 Copiar Lista Pendente
+        </button>
+        <button class="btn-action excel" onclick="exportToExcel()">
+          📥 Baixar Planilha (.xlsx)
+        </button>
+      </div>
+
+      <div class="app-icon-preview-box">
+        <img id="modalLogoPreview" alt="Logo do App Nossos Roteiros" />
+        <p><strong>Logo oficial do app configurada:</strong> Ao usar <em>"Adicionar à tela inicial"</em> no navegador do celular, este ícone aparecerá na sua área de trabalho.</p>
+      </div>
+
+      <div class="backup-row">
+        <p><strong>Sincronizar entre celulares:</strong> Exporte o backup em JSON e envie pelo WhatsApp para importar no outro aparelho.</p>
+        <div class="backup-buttons">
+          <button class="btn-action" style="flex:1" onclick="exportJSON()">📤 Exportar Backup</button>
+          <button class="btn-action" style="flex:1" onclick="document.getElementById('jsonFileInput').click()">📥 Importar Backup</button>
+          <input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="importJSON(event)" />
+        </div>
+        <button class="btn-action danger" onclick="clearChatOnly(true)">
+          🧹 Limpar Apenas Conversas do Chat (Manter Roteiros)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // GERAÇÃO DINÂMICA DA LOGO PNG (192x192 e 512x512) + WEB MANIFEST PARA TELA INICIAL DO CELULAR
+  function setupAppLogoAndManifest() {
+    function renderLogoPNG(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const s = size / 512;
+
+      const radius = 112 * s;
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#f43f5e');
+      grad.addColorStop(1, '#be123c');
+
+      ctx.beginPath();
+      ctx.moveTo(radius, 0);
+      ctx.lineTo(size - radius, 0);
+      ctx.quadraticCurveTo(size, 0, size, radius);
+      ctx.lineTo(size, size - radius);
+      ctx.quadraticCurveTo(size, size, size - radius, size);
+      ctx.lineTo(radius, size);
+      ctx.quadraticCurveTo(0, size, 0, size - radius);
+      ctx.lineTo(0, radius);
+      ctx.quadraticCurveTo(0, 0, radius, 0);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      const gloss = ctx.createLinearGradient(0, 0, 0, size * 0.55);
+      gloss.addColorStop(0, 'rgba(255, 255, 255, 0.18)');
+      gloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = gloss;
+      ctx.fill();
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(136, 19, 55, 0.35)';
+      ctx.shadowBlur = 18 * s;
+      ctx.shadowOffsetY = 8 * s;
+
+      ctx.beginPath();
+      ctx.arc(256 * s, 212 * s, 108 * s, Math.PI * 0.82, Math.PI * 0.18, false);
+      ctx.quadraticCurveTo(310 * s, 325 * s, 256 * s, 412 * s);
+      ctx.quadraticCurveTo(202 * s, 325 * s, 166 * s, 270 * s);
+      ctx.closePath();
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.restore();
+
+      const hx = 256 * s;
+      const hy = 212 * s;
+      const hs = 1.25 * s;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy + 34 * hs);
+      ctx.bezierCurveTo(hx - 52 * hs, hy - 2 * hs, hx - 52 * hs, hy - 44 * hs, hx - 22 * hs, hy - 44 * hs);
+      ctx.bezierCurveTo(hx - 8 * hs, hy - 44 * hs, hx, hy - 32 * hs, hx, hy - 24 * hs);
+      ctx.bezierCurveTo(hx, hy - 32 * hs, hx + 8 * hs, hy - 44 * hs, hx + 22 * hs, hy - 44 * hs);
+      ctx.bezierCurveTo(hx + 52 * hs, hy - 44 * hs, hx + 52 * hs, hy - 2 * hs, hx, hy + 34 * hs);
+      ctx.closePath();
+      ctx.fillStyle = '#f43f5e';
+      ctx.fill();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    try {
+      const icon180 = renderLogoPNG(180);
+      const icon192 = renderLogoPNG(192);
+      const icon512 = renderLogoPNG(512);
+
+      const faviconEl = document.getElementById('faviconLink');
+      const appleIconEl = document.getElementById('appleTouchIconLink');
+      const modalPreviewEl = document.getElementById('modalLogoPreview');
+
+      if (faviconEl) {
+        faviconEl.type = 'image/png';
+        faviconEl.href = icon192;
+      }
+      if (appleIconEl) {
+        appleIconEl.href = icon180;
+      }
+      if (modalPreviewEl) {
+        modalPreviewEl.src = icon192;
+      }
+
+      const manifestData = {
+        name: 'Nossos Roteiros',
+        short_name: 'Nossos Roteiros',
+        description: 'Lista de filmes, restaurantes e passeios do casal',
+        start_url: window.location.href.split('#')[0],
+        display: 'standalone',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
+        icons: [
+          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+
+      const manifestStr = JSON.stringify(manifestData);
+      const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(manifestStr);
+      const manifestEl = document.getElementById('manifestLink');
+      if (manifestEl) {
+        manifestEl.href = manifestDataUrl;
+      }
+    } catch (e) {
+      console.warn('Não foi possível gerar o ícone PNG dinâmico:', e);
+    }
+  }
+
+  const STORAGE_KEY = 'nossos_roteiros_items_v1';
+  const CHAT_KEY = 'nossos_roteiros_chat_v1';
+
+  let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  let chatHistory = JSON.parse(localStorage.getItem(CHAT_KEY)) || [];
+  let pendingDateEditItemId = null;
+
+  let currentStatusFilter = 'all';
+  let currentCategoryFilter = 'all';
+
+  function saveItems() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    updateUI();
+  }
+
+  function saveChat() {
+    if (chatHistory.length > 80) {
+      chatHistory = chatHistory.slice(-80);
+    }
+    localStorage.setItem(CHAT_KEY, JSON.stringify(chatHistory));
+  }
+
+  function formatDateBR(date = new Date()) {
+    return date.toLocaleDateString('pt-BR');
+  }
+
+  function formatTimeBR(date = new Date()) {
+    return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function randomPick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function getWelcomeMessageHTML() {
+    return (
+      'Olá! Bem-vindos ao <strong>Nossos Roteiros</strong> ❤️<br>' +
+      '• Para anotar: <em>"Filme: Duna"</em> ou <em>"Restaurante Terra Brasilis"</em>.<br>' +
+      '• Para sortear um lugar para sair: <em>"Sorteia um rolê"</em>.<br>' +
+      '• Para datas: <em>"Já fui no BioParque"</em> ou <em>"Corrija a data que fui ao BioParque"</em>.'
+    );
+  }
+
+  function init() {
+    setupAppLogoAndManifest();
+    if (chatHistory.length === 0) {
+      addBotMessage(getWelcomeMessageHTML());
+    } else {
+      renderChat();
+    }
+    updateUI();
+  }
+
+  // LIMPAR APENAS AS MENSAGENS DO CHAT SEM APAGAR OS ROTEIROS SALVOS
+  function clearChatOnly(fromModal) {
+    if (confirm('Deseja limpar apenas as mensagens da tela do chat?\n\nSeus roteiros salvos na aba "Roteiros" continuarão intactos!')) {
+      chatHistory = [];
+      pendingDateEditItemId = null;
+      localStorage.removeItem(CHAT_KEY);
+      if (fromModal) {
+        closeReportModal();
+      }
+      switchTab('chat');
+      addBotMessage('🧹 Tela do chat limpa! Seus <strong>' + items.length + ' roteiro(s)</strong> continuam salvos normalmente.');
+    }
+  }
+
+  function switchTab(tab) {
+    document.getElementById('tabChatBtn').classList.toggle('active', tab === 'chat');
+    document.getElementById('tabListBtn').classList.toggle('active', tab === 'list');
+    document.getElementById('viewChat').classList.toggle('active', tab === 'chat');
+    document.getElementById('viewList').classList.toggle('active', tab === 'list');
+    if (tab === 'list') renderItemsList();
+  }
+
+  function addBotMessage(html) {
+    chatHistory.push({ sender: 'bot', text: html, time: formatTimeBR() });
+    saveChat();
+    renderChat();
+  }
+
+  function addUserMessage(text) {
+    chatHistory.push({ sender: 'user', text: escapeHTML(text), time: formatTimeBR() });
+    saveChat();
+    renderChat();
+  }
+
+  function renderChat() {
+    const container = document.getElementById('chatMessages');
+    container.innerHTML = chatHistory.map(function(m) {
+      return (
+        '<div class="msg ' + m.sender + '">' +
+          '<div>' + m.text + '</div>' +
+          '<span class="msg-time">' + m.time + '</span>' +
+        '</div>'
+      );
+    }).join('');
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function sendQuickCommand(cmd) {
+    processUserCommand(cmd);
+  }
+
+  function handleChatSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    processUserCommand(text);
+  }
+
+  function normalizeText(str) {
+    return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  }
+
+  function escapeHTML(str) {
+    return str.replace(/[&<>"']/g, function(tag) {
+      return {
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[tag];
+    });
+  }
+
+  // Parser de data natural: DD/MM/AAAA, DD/MM, "ontem", "anteontem", "hoje"
+  function extractDateFromText(rawText) {
+    const norm = normalizeText(rawText);
+    const today = new Date();
+
+    if (/\bhoje\b/.test(norm)) {
+      return formatDateBR(today);
+    }
+    if (/\bontem\b/.test(norm)) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - 1);
+      return formatDateBR(d);
+    }
+    if (/\banteontem\b/.test(norm)) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - 2);
+      return formatDateBR(d);
+    }
+
+    const fullMatch = rawText.match(/\b(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})\b/);
+    if (fullMatch) {
+      const day = fullMatch[1].padStart(2, '0');
+      const month = fullMatch[2].padStart(2, '0');
+      let year = fullMatch[3];
+      if (year.length === 2) year = '20' + year;
+      const dNum = parseInt(day, 10), mNum = parseInt(month, 10);
+      if (dNum >= 1 && dNum <= 31 && mNum >= 1 && mNum <= 12) {
+        return day + '/' + month + '/' + year;
+      }
+    }
+
+    const shortMatch = rawText.match(/\b(\d{1,2})[\/\-](\d{1,2})\b/);
+    if (shortMatch) {
+      const day = shortMatch[1].padStart(2, '0');
+      const month = shortMatch[2].padStart(2, '0');
+      const dNum = parseInt(day, 10), mNum = parseInt(month, 10);
+      if (dNum >= 1 && dNum <= 31 && mNum >= 1 && mNum <= 12) {
+        return day + '/' + month + '/' + today.getFullYear();
+      }
+    }
+
+    const monthsMap = {
+      'janeiro': '01', 'fevereiro': '02', 'marco': '03', 'abril': '04',
+      'maio': '05', 'junho': '06', 'julho': '07', 'agosto': '08',
+      'setembro': '09', 'outubro': '10', 'novembro': '11', 'dezembro': '12'
+    };
+    const extMatch = norm.match(/\b(\d{1,2})\s+de\s+(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?:\s+de\s+(\d{4}))?\b/);
+    if (extMatch) {
+      const day = extMatch[1].padStart(2, '0');
+      const month = monthsMap[extMatch[2]];
+      const year = extMatch[3] || today.getFullYear();
+      return day + '/' + month + '/' + year;
+    }
+
+    return null;
+  }
+
+  function findBestItemMatch(queryNorm) {
+    const cleanQuery = queryNorm.replace(/\s+/g, '');
+    if (!cleanQuery) return null;
+
+    let match = items.find(function(i) {
+      const tNorm = normalizeText(i.title);
+      return tNorm.includes(queryNorm) || queryNorm.includes(tNorm);
+    });
+    if (match) return match;
+
+    match = items.find(function(i) {
+      const tNoSpace = normalizeText(i.title).replace(/\s+/g, '');
+      return tNoSpace.includes(cleanQuery) || cleanQuery.includes(tNoSpace);
+    });
+    return match || null;
+  }
+
+  function detectCategory(normText) {
+    if (/\b(filme|filmes|cinema|longa)\b/.test(normText)) return 'Filme';
+    if (/\b(serie|series|temporada|episodio|anime|novela)\b/.test(normText)) return 'Série';
+    if (/\b(restaurante|restaurantes|pizzaria|hamburgueria|bar|cafe|cafeteria|jantar|almocar|comer|rodizio|bistro|sushi|churrascaria)\b/.test(normText)) return 'Restaurante';
+    if (/\b(passeio|passeios|lugar|lugares|trilha|trilhas|parque|praia|museu|viagem|viajar|mirante|cachoeira|teatro|show|exposicao|visitar|ir no|ir na|ir ao|fui no|fui na|fomos no|fomos na|fui ao|fomos ao)\b/.test(normText)) return 'Passeio/Lugar';
+    return 'Outro';
+  }
+
+  function cleanItemTitle(rawText) {
+    let cleaned = rawText
+      .replace(/\b(no\s+dia|dia|em)\s+\d{1,2}[\/\-\.]\d{1,2}([\/\-\.]\d{2,4})?\b/gi, '')
+      .replace(/\b\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}\b/g, '')
+      .replace(/\b(hoje|ontem|anteontem)\b/gi, '')
+      .replace(/^(quero\s+muito\s+|quero\s+|vamos\s+|bora\s+|adicionar\s+|incluir\s+|salvar\s+|anotar\s+|colocar\s+|ja\s+assistimos\s+|assistimos\s+|assisti\s+|vimos\s+|ja\s+vi\s+|ja\s+fomos\s+|fomos\s+|ja\s+fui\s+|fui\s+|visitamos\s+|ja\s+visitamos\s+|conhecemos\s+)/i, '')
+      .replace(/^(a\s+|o\s+|os\s+|as\s+|no\s+|na\s+|nos\s+|nas\s+|ao\s+|aos\s+|em\s+|de\s+|do\s+|da\s+)/i, '')
+      .replace(/^(filme|série|serie|restaurante|pizzaria|hamburgueria|passeio|lugar|trilha|parque|outro)\s*(:|-)?\s*/i, '')
+      .replace(/^(o\s+|a\s+|no\s+|na\s+|ao\s+|do\s+|da\s+)/i, '')
+      .trim();
+
+    if (!cleaned) cleaned = rawText.trim();
+    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  }
+
+  // Sorteio exclusivo de LOCAIS pendentes (Passeio/Lugar e Restaurante)
+  function drawLocalRole() {
+    const localCategories = ['Passeio/Lugar', 'Restaurante'];
+    const pendingLocals = items.filter(function(i) {
+      return i.status === 'pending' && localCategories.indexOf(i.category) !== -1;
+    });
+
+    if (pendingLocals.length > 0) {
+      const pick = randomPick(pendingLocals);
+      addBotMessage(
+        '🎲 <strong>Rolê sorteado entre os locais pendentes:</strong><br>' +
+        getCategoryEmoji(pick.category) + ' <strong>' + escapeHTML(pick.title) + '</strong> (<em>' + pick.category + '</em>)<br>' +
+        'Bora nesse ou quer que eu sorteie outro local?'
+      );
+    } else {
+      addBotMessage(
+        'Vocês ainda não têm nenhum <strong>Passeio/Lugar</strong> ou <strong>Restaurante</strong> pendente para sortear! 📍<br>' +
+        'Adicione algum local (ex: <em>"Passeio: Parque Lage"</em> ou <em>"Restaurante Terra Brasilis"</em>) que eu sorteio para vocês.'
+      );
+    }
+  }
+
+  function handleHelpAndQuestions(norm) {
+    if (/\b(limpar\s+chat|apagar\s+chat|limpar\s+conversa|limpar\s+mensagens)\b/.test(norm)) {
+      clearChatOnly(false);
+      return true;
+    }
+
+    if (/\b(logo|icone|tela\s+inicial|area\s+de\s+trabalho|atalho|instalar)\b/.test(norm)) {
+      addBotMessage(
+        '📲 <strong>Como colocar o app com a logo na tela inicial do celular:</strong><br>' +
+        '• <strong>No Android (Chrome):</strong> Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito e escolha <strong>"Adicionar à tela inicial"</strong>.<br>' +
+        '• <strong>No iPhone (Safari):</strong> Toque no botão <strong>Compartilhar (□↑)</strong> na barra inferior e escolha <strong>"Adicionar à Tela de Início"</strong>.<br>' +
+        '• <em>Dica:</em> Se você já tinha um atalho antigo sem logo, apague o antigo e crie um novo agora com este arquivo atualizado!'
+      );
+      return true;
+    }
+
+    if (/\b(data|datas|corrigir|editar\s+data|mudar\s+data|alterar\s+data)\b/.test(norm)) {
+      addBotMessage(
+        '📅 <strong>Como corrigir ou editar uma data:</strong><br>' +
+        '• Pelo chat, diga: <em>"Corrija a data do BioParque para 02/11/2026"</em> ou apenas <em>"Corrija a data que fui ao BioParque"</em> que eu pergunto a nova data!<br>' +
+        '• Você também pode usar palavras como <em>"ontem"</em> ou <em>"02/11"</em>.<br>' +
+        '• Na aba <strong>Roteiros</strong>, cada item concluído também tem o botão 📅 para editar a data direto.'
+      );
+      return true;
+    }
+
+    if (/\b(excel|planilha|relatorio|exportar|baixar)\b/.test(norm)) {
+      addBotMessage(
+        '📊 <strong>Como gerar relatório ou planilha Excel:</strong><br>' +
+        '• Toque no botão rosa <strong>"Relatório & Exportar"</strong> no canto superior direito.<br>' +
+        '• Lá você vê o resumo do que falta fazer, pode copiar a lista para colar no WhatsApp ou baixar o arquivo <strong>.xlsx</strong> completo.'
+      );
+      return true;
+    }
+
+    if (/\b(sincronizar|namorada|outro\s+celular|compartilhar|backup|transferir)\b/.test(norm)) {
+      addBotMessage(
+        '📲 <strong>Como compartilhar com o outro celular:</strong><br>' +
+        '• Os dados ficam salvos neste aparelho.<br>' +
+        '• Para atualizar no celular dela, abra <strong>"Relatório & Exportar"</strong> > <strong>"Exportar Backup"</strong> e mande o arquivo pelo WhatsApp para ela clicar em <strong>"Importar Backup"</strong> (o app junta tudo sem duplicar!).'
+      );
+      return true;
+    }
+
+    if (/\b(como\s+excluir|como\s+apagar|como\s+remover|como\s+concluir|como\s+marcar)\b/.test(norm)) {
+      addBotMessage(
+        '✅ <strong>Como concluir ou excluir um roteiro:</strong><br>' +
+        '• <strong>Concluir:</strong> Digite <em>"Concluir Interestelar"</em> ou <em>"Já assistimos Interestelar"</em>.<br>' +
+        '• <strong>Excluir:</strong> Digite <em>"Excluir Interestelar"</em>.<br>' +
+        '• Ou abra a aba <strong>Roteiros</strong> e use os ícones <strong>✓</strong> e <strong>🗑️</strong> em cada card.'
+      );
+      return true;
+    }
+
+    if (/\b(ajuda|help|como\s+funciona|como\s+usar|comandos|o\s+que\s+voce\s+faz|duvida|duvidas)\b/.test(norm)) {
+      addBotMessage(
+        '💡 <strong>Guia rápido do Nossos Roteiros:</strong><br>' +
+        '1. <strong>Sortear rolê (Locais):</strong> Peça <em>"Sorteia um rolê"</em> para sortear apenas entre <strong>Passeios/Lugares</strong> e <strong>Restaurantes</strong> pendentes.<br>' +
+        '2. <strong>Adicionar:</strong> <em>"Adicionar filme Interestelar"</em> ou <em>"Restaurante Terra Brasilis"</em>.<br>' +
+        '3. <strong>Concluir / Corrigir data:</strong> <em>"Já fui no BioParque"</em> ou <em>"Corrija a data que fui ao BioParque"</em>.<br>' +
+        '4. <strong>Limpar chat:</strong> Use o botão <strong>🧹 Limpar Chat</strong> no topo para limpar só as mensagens sem apagar sua lista.'
+      );
+      return true;
+    }
+
+    return false;
+  }
+
+  function handleEverydayChat(norm, rawText) {
+    if (/^(oi|ola|e\s*ai|fala|salve|bom\s+dia|boa\s+tarde|boa\s+noite|hey|opa)\b/.test(norm) && rawText.length < 45) {
+      const hour = new Date().getHours();
+      const greeting = hour < 12 ? 'Bom dia' : (hour < 18 ? 'Boa tarde' : 'Boa noite');
+      const replies = [
+        greeting + '! Tudo certo por aí? Quer sortear um lugar para sair hoje ou anotar algo novo?',
+        'E aí! Tudo ótimo por aqui. Quer bater um papo, sortear um rolê entre os locais ou anotar algum plano?',
+        'Opa! Por aqui tudo tranquilo. Se surgiu alguma ideia de passeio, restaurante ou filme, é só mandar.'
+      ];
+      addBotMessage(randomPick(replies));
+      return true;
+    }
+
+    if (/\b(tudo\s+bem|como\s+vai|como\s+ta|como\s+esta|beleza|suave|tranquilo)\b/.test(norm) && rawText.length < 45) {
+      const replies = [
+        'Tudo na paz por aqui, sempre de prontidão! E com vocês, como estão as coisas hoje?',
+        'Por aqui tudo 100%! E o dia de vocês, tá corrido ou mais tranquilo?',
+        'Tudo ótimo! Já pensando no próximo lugar para conhecer ou filme para riscar da lista?'
+      ];
+      addBotMessage(randomPick(replies));
+      return true;
+    }
+
+    if (/^(tudo\s+otimo|tudo\s+certo|estou\s+bem|to\s+bem|tamo\s+bem|foi\s+bom|dia\s+bom)\b/.test(norm)) {
+      addBotMessage('Coisa boa! Quando o dia rende assim, dá até mais ânimo para planejar o próximo encontro ou sair para algum lugar legal.');
+      return true;
+    }
+
+    if (/\b(cansado|cansada|exausto|exausta|correria|dia\s+cheio|dia\s+corrido|estressado|estressada|preguica|sono)\b/.test(norm)) {
+      const pendingMedia = items.filter(function(i) {
+        return i.status === 'pending' && (i.category === 'Filme' || i.category === 'Série');
+      });
+      if (pendingMedia.length > 0) {
+        const pick = randomPick(pendingMedia);
+        addBotMessage('Dia puxado pede descanso sem sair de casa! Na lista de vocês tem <strong>' + escapeHTML(pick.title) + '</strong> (<em>' + pick.category + '</em>) esperando. Que tal?');
+      } else {
+        addBotMessage('Dia corrido merece um programa mais leve, hein? Uma comida boa em casa e um filme tranquilo já salvam a noite.');
+      }
+      return true;
+    }
+
+    if (/\b(fome|faminto|com\s+fome|vontade\s+de\s+comer|jantar|almocar)\b/.test(norm)) {
+      const pendingFood = items.filter(function(i) {
+        return i.status === 'pending' && i.category === 'Restaurante';
+      });
+      if (pendingFood.length > 0) {
+        const pick = randomPick(pendingFood);
+        addBotMessage('Bateu a fome na hora certa! Vocês têm <strong>' + escapeHTML(pick.title) + '</strong> salvo nos restaurantes pendentes. Bora riscar esse da lista?');
+      } else {
+        addBotMessage('Se bateu a fome, já aproveita e anota aqui aquele restaurante ou pizzaria que vocês querem conhecer!');
+      }
+      return true;
+    }
+
+    // SORTEIO DE ROLÊ (APENAS LOCAIS: Passeio/Lugar e Restaurante)
+    if (/\b(role|sugestao|sugira|ideia|sorteia|sortear|escolhe|escolha|o\s+que\s+fazer|onde\s+ir|entediado|tedio|fim\s+de\s+semana)\b/.test(norm)) {
+      drawLocalRole();
+      return true;
+    }
+
+    if (/\b(que\s+horas|hora\s+atual|que\s+dia\s+e\s+hoje|data\s+de\s+hoje|qual\s+a\s+data)\b/.test(norm)) {
+      const now = new Date();
+      const weekDays = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+      addBotMessage('🕒 Hoje é <strong>' + weekDays[now.getDay()] + ', ' + formatDateBR(now) + '</strong>, e agora são <strong>' + formatTimeBR(now) + '</strong>.');
+      return true;
+    }
+
+    if (/\b(obrigado|obrigada|valeu|tmj|show|massa|top|perfeito|amei|legal|boa|demais)\b/.test(norm) && rawText.length < 35) {
+      const replies = [
+        'Tamo junto! Sempre que precisar, é só chamar.',
+        'Por nada! Se lembrarem de mais algum plano, manda aqui.',
+        'Fechou! Tô por aqui se quiserem anotar ou consultar algo.'
+      ];
+      addBotMessage(randomPick(replies));
+      return true;
+    }
+
+    if (/^(kkk+|haha+|rsrs+|hehe+)\b/.test(norm)) {
+      addBotMessage('😄 Bom humor deixa qualquer roteiro melhor! Bora planejar o próximo?');
+      return true;
+    }
+
+    if (/^(tchau|ate\s+mais|ate\s+logo|fui|falou)\b/.test(norm) && rawText.length < 30) {
+      addBotMessage('Até mais! Bom descanso e aproveitem bem o próximo rolê ❤️');
+      return true;
+    }
+
+    return false;
+  }
+
+  function processUserCommand(rawText) {
+    addUserMessage(rawText);
+    const norm = normalizeText(rawText);
+
+    // 0. FLUXO INTERATIVO: AGUARDANDO NOVA DATA DE UM ITEM
+    if (pendingDateEditItemId) {
+      if (/^(cancelar|deixa|esquece|nao|parar)\b/.test(norm)) {
+        pendingDateEditItemId = null;
+        addBotMessage('Tudo bem, cancelei a alteração de data.');
+        return;
+      }
+      const parsedDate = extractDateFromText(rawText);
+      const targetItem = items.find(function(i) { return i.id === pendingDateEditItemId; });
+      if (parsedDate && targetItem) {
+        targetItem.status = 'done';
+        targetItem.completedAt = parsedDate;
+        pendingDateEditItemId = null;
+        saveItems();
+        addBotMessage('📅 Pronto! Atualizei a data de <strong>' + escapeHTML(targetItem.title) + '</strong> para <strong>' + parsedDate + '</strong>.');
+        return;
+      } else {
+        addBotMessage('Não consegui identificar a data. Informe no formato <strong>DD/MM/AAAA</strong> (ex: <em>02/11/2026</em>), <em>"ontem"</em> ou digite <em>"cancelar"</em>.');
+        return;
+      }
+    }
+
+    // 1. EDITAR / CORRIGIR DATA
+    const isDateEditCommand = /\b(corrija|corrigir|editar|edite|alterar|altere|mudar|mude|trocar|troque|atualizar|atualize)\b.*\bdata\b/.test(norm) ||
+                              /\bdata\b.*\b(errada|incorreta|corrigir|editar|mudar|alterar)\b/.test(norm);
+
+    if (isDateEditCommand) {
+      const extractedDate = extractDateFromText(rawText);
+
+      let itemSearch = norm
+        .replace(/\b(corrija|corrigir|editar|edite|alterar|altere|mudar|mude|trocar|troque|atualizar|atualize)\b/g, '')
+        .replace(/\b(a\s+data|data)\b/g, '')
+        .replace(/\b(que\s+fui|que\s+fomos|que\s+assisti|que\s+assistimos|que\s+visitamos|de\s+conclusao|realizado)\b/g, '')
+        .replace(/\b(no\s+dia|dia|para|em|no|na|ao|do|da|de|o|a)\b/g, ' ')
+        .replace(/\b\d{1,2}[\/\-\.]\d{1,2}([\/\-\.]\d{2,4})?\b/g, '')
+        .replace(/\b(hoje|ontem|anteontem)\b/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const matchedItem = findBestItemMatch(itemSearch);
+
+      if (!matchedItem) {
+        if (items.length === 0) {
+          addBotMessage('Vocês ainda não têm nenhum roteiro cadastrado para editar a data.');
+        } else {
+          addBotMessage('Qual roteiro você quer corrigir a data? Tente dizer, por exemplo: <em>"Corrija a data do BioParque para 02/11/2026"</em>.');
+        }
+        return;
+      }
+
+      if (extractedDate) {
+        matchedItem.status = 'done';
+        matchedItem.completedAt = extractedDate;
+        saveItems();
+        addBotMessage('📅 Atualizado! A data de <strong>' + escapeHTML(matchedItem.title) + '</strong> agora é <strong>' + extractedDate + '</strong>.');
+      } else {
+        pendingDateEditItemId = matchedItem.id;
+        const currentInfo = matchedItem.completedAt ? ' (atualmente está como <strong>' + matchedItem.completedAt + '</strong>)' : ' (atualmente pendente)';
+        addBotMessage('Qual foi a data correta de <strong>' + escapeHTML(matchedItem.title) + '</strong>' + currentInfo + '?<br><em>Ex: 02/11/2026 ou "ontem"</em>');
+      }
+      return;
+    }
+
+    // 2. PERGUNTA SOBRE QUANDO UM ITEM ESPECÍFICO FOI REALIZADO
+    if (/^(quando|que\s+dia)\b/.test(norm)) {
+      const searchPart = norm
+        .replace(/^(quando|que\s+dia)\s+(fomos|fui|assistimos|assisti|visitamos|concluimos)?\s*(no|na|ao|o|a)?\s*/g, '')
+        .replace(/\?/g, '')
+        .trim();
+      const matched = findBestItemMatch(searchPart);
+      if (matched) {
+        if (matched.status === 'done') {
+          addBotMessage('📅 Vocês concluíram <strong>' + escapeHTML(matched.title) + '</strong> em <strong>' + (matched.completedAt || 'data não registrada') + '</strong>.');
+        } else {
+          addBotMessage('⏳ <strong>' + escapeHTML(matched.title) + '</strong> ainda está marcado como <strong>pendente</strong>.');
+        }
+        return;
+      }
+    }
+
+    // 3. EXCLUIR ITEM
+    if (/^(excluir|remover|apagar|deletar|tira|tirar)\b/.test(norm)) {
+      const target = norm.replace(/^(excluir|remover|apagar|deletar|tira|tirar)\s+(o\s+|a\s+|item\s+|filme\s+|serie\s+|restaurante\s+|passeio\s+)?/, '').trim();
+      if (!target) {
+        addBotMessage('Qual roteiro você deseja excluir? Ex: <em>"Excluir Interestelar"</em>.');
+        return;
+      }
+      const matched = findBestItemMatch(target);
+      if (matched) {
+        items = items.filter(function(i) { return i.id !== matched.id; });
+        saveItems();
+        addBotMessage('🗑️ Pronto! Removi <strong>' + escapeHTML(matched.title) + '</strong> (' + matched.category + ') da lista.');
+      } else {
+        addBotMessage('Não encontrei nenhum item parecido com "<strong>' + escapeHTML(target) + '</strong>" para excluir.');
+      }
+      return;
+    }
+
+    // 4. CONCLUIR ITEM EXISTENTE
+    if (/^(concluir|marcar|finalizar|check|feito|ja\s+fiz|concluido)\b/.test(norm)) {
+      const customDate = extractDateFromText(rawText) || formatDateBR();
+      const target = norm
+        .replace(/^(concluir|marcar|finalizar|check|feito|ja\s+fiz|concluido)\s+(como\s+feito\s+|como\s+concluido\s+|o\s+|a\s+|filme\s+|serie\s+|restaurante\s+|passeio\s+)?/, '')
+        .replace(/\b(no\s+dia|dia|em)\s+\d{1,2}[\/\-\.]\d{1,2}([\/\-\.]\d{2,4})?\b/g, '')
+        .replace(/\b\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}\b/g, '')
+        .replace(/\b(hoje|ontem|anteontem)\b/g, '')
+        .trim();
+
+      if (!target) {
+        addBotMessage('Qual item vocês já concluíram? Ex: <em>"Concluir Interestelar"</em>.');
+        return;
+      }
+      const item = findBestItemMatch(target);
+      if (item) {
+        item.status = 'done';
+        item.completedAt = customDate;
+        saveItems();
+        addBotMessage('✅ Maravilha! Marquei <strong>' + escapeHTML(item.title) + '</strong> como concluído em <strong>' + item.completedAt + '</strong>.');
+      } else {
+        addBotMessage('Não encontrei "<strong>' + escapeHTML(target) + '</strong>" na lista. Para já salvar como concluído, digite por exemplo: <em>"Já assistimos ' + escapeHTML(target) + '"</em>.');
+      }
+      return;
+    }
+
+    // 5. TIRAR DÚVIDAS SOBRE O APP
+    if (handleHelpAndQuestions(norm)) {
+      return;
+    }
+
+    // 6. CONVERSA COTIDIANA E SUGESTÕES (inclui Sorteio de Rolê apenas para locais)
+    if (handleEverydayChat(norm, rawText)) {
+      return;
+    }
+
+    // 7. CONSULTAS / LISTAGENS DE ROTEIROS
+    const isQuestion = rawText.includes('?') || /^(listar|lista|mostrar|mostre|quais|o\s+que|ver|filmes|series|restaurantes|passeios|quantos|quantas)\b/.test(norm);
+    const mentionsDone = /\b(ja\s+fizemos|ja\s+visitamos|visitados|assistidos|concluidos|feitos|ja\s+fomos|ja\s+assistimos)\b/.test(norm);
+    const mentionsPending = /\b(falta|faltam|pendente|pendentes|fazer|ir|assistir|visitar)\b/.test(norm);
+
+    if (isQuestion) {
+      if (mentionsDone || mentionsPending || /^(listar|lista|mostrar|mostre|quais|o\s+que|ver|quantos|quantas)\b/.test(norm)) {
+        let filtered = items.slice();
+        let labelStatus = 'todos os roteiros';
+
+        if (mentionsDone && !mentionsPending) {
+          filtered = filtered.filter(function(i) { return i.status === 'done'; });
+          labelStatus = 'os roteiros já concluídos';
+        } else if (mentionsPending && !mentionsDone) {
+          filtered = filtered.filter(function(i) { return i.status === 'pending'; });
+          labelStatus = 'o que ainda falta fazer';
+        }
+
+        const detectedCat = detectCategory(norm);
+        if (detectedCat !== 'Outro') {
+          filtered = filtered.filter(function(i) { return i.category === detectedCat; });
+          labelStatus += ' em <strong>' + detectedCat + '</strong>';
+        }
+
+        if (filtered.length === 0) {
+          addBotMessage('Não encontrei nada para ' + labelStatus + ' no momento.');
+          return;
+        }
+
+        const listHTML = filtered.map(function(i) {
+          const icon = i.status === 'done' ? '✅' : '⏳';
+          const extra = (i.status === 'done' && i.completedAt) ? ' <em>(' + i.completedAt + ')</em>' : ' <em>[' + i.category + ']</em>';
+          return '<li>' + icon + ' <strong>' + escapeHTML(i.title) + '</strong>' + extra + '</li>';
+        }).join('');
+
+        addBotMessage('Aqui está ' + labelStatus + ' (' + filtered.length + '):<ul>' + listHTML + '</ul>');
+        return;
+      } else {
+        addBotMessage(
+          'Boa pergunta! Como sou o assistente da lista de vocês, consigo ajudar melhor com:<br>' +
+          '• <strong>Sortear rolê (Locais):</strong> <em>"Sorteia um rolê"</em><br>' +
+          '• <strong>Consultas:</strong> <em>"O que falta fazer?"</em> ou <em>"Quando fomos no BioParque?"</em><br>' +
+          '• <strong>Dúvidas do app:</strong> <em>"Como corrigir uma data?"</em> ou <em>"Como colocar na tela inicial?"</em>'
+        );
+        return;
+      }
+    }
+
+    // 8. INCLUSÃO (Pendente ou Já Concluído)
+    const isAlreadyDone = /^(ja\s+assistimos|assistimos|assisti|vimos|ja\s+vi|ja\s+fomos|fomos|ja\s+fui|fui|visitamos|ja\s+visitamos|conhecemos)\b/.test(norm);
+    const customDoneDate = isAlreadyDone ? (extractDateFromText(rawText) || formatDateBR()) : '';
+    const category = detectCategory(norm);
+    const title = cleanItemTitle(rawText);
+
+    const existing = findBestItemMatch(normalizeText(title));
+    if (existing && normalizeText(existing.title).replace(/\s+/g, '') === normalizeText(title).replace(/\s+/g, '')) {
+      if (isAlreadyDone) {
+        existing.status = 'done';
+        existing.completedAt = customDoneDate;
+        saveItems();
+        addBotMessage('✅ <strong>' + escapeHTML(existing.title) + '</strong> já estava na lista e foi atualizado para <strong>concluído</strong> em <strong>' + customDoneDate + '</strong>!');
+      } else {
+        addBotMessage('⚠️ <strong>' + escapeHTML(existing.title) + '</strong> já está cadastrado em <em>' + existing.category + '</em> (' + (existing.status === 'done' ? 'Concluído em ' + existing.completedAt : 'Pendente') + ').');
+      }
+      return;
+    }
+
+    const newItem = {
+      id: Date.now().toString(),
+      title: title,
+      category: category,
+      status: isAlreadyDone ? 'done' : 'pending',
+      createdAt: formatDateBR(),
+      completedAt: customDoneDate
+    };
+
+    items.unshift(newItem);
+    saveItems();
+
+    if (isAlreadyDone) {
+      addBotMessage('🎉 Salvei <strong>' + escapeHTML(title) + '</strong> em <strong>' + category + '</strong> já marcado como <strong>Concluído</strong> (' + newItem.completedAt + ')!');
+    } else {
+      addBotMessage('✨ Adicionado! <strong>' + escapeHTML(title) + '</strong> entrou em <strong>' + category + '</strong> como pendente.');
+    }
+  }
+
+  function setStatusFilter(status, btn) {
+    currentStatusFilter = status;
+    document.querySelectorAll('#statusFilters .filter-pill').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    renderItemsList();
+  }
+
+  function setCategoryFilter(cat, btn) {
+    currentCategoryFilter = cat;
+    document.querySelectorAll('#categoryFilters .filter-pill').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    renderItemsList();
+  }
+
+  function toggleItemStatus(id) {
+    const item = items.find(function(i) { return i.id === id; });
+    if (!item) return;
+    if (item.status === 'pending') {
+      item.status = 'done';
+      item.completedAt = formatDateBR();
+    } else {
+      item.status = 'pending';
+      item.completedAt = '';
+    }
+    saveItems();
+  }
+
+  function promptEditDate(id) {
+    const item = items.find(function(i) { return i.id === id; });
+    if (!item) return;
+    const current = item.completedAt || formatDateBR();
+    const inputDate = prompt('Informe a nova data para "' + item.title + '" (DD/MM/AAAA):', current);
+    if (inputDate === null) return;
+    const parsed = extractDateFromText(inputDate);
+    if (parsed) {
+      item.status = 'done';
+      item.completedAt = parsed;
+      saveItems();
+    } else {
+      alert('Data inválida. Use o formato DD/MM/AAAA (ex: 02/11/2026).');
+    }
+  }
+
+  function deleteItem(id) {
+    const item = items.find(function(i) { return i.id === id; });
+    if (!item) return;
+    if (confirm('Deseja excluir "' + item.title + '" da lista?')) {
+      items = items.filter(function(i) { return i.id !== id; });
+      saveItems();
+    }
+  }
+
+  function getCategoryEmoji(cat) {
+    const map = {
+      'Filme': '🎬',
+      'Série': '📺',
+      'Restaurante': '🍽️',
+      'Passeio/Lugar': '🏞️',
+      'Outro': '✨'
+    };
+    return map[cat] || '✨';
+  }
+
+  function renderItemsList() {
+    const container = document.getElementById('itemsList');
+    const filtered = items.filter(function(item) {
+      const matchStatus = currentStatusFilter === 'all' || item.status === currentStatusFilter;
+      const matchCat = currentCategoryFilter === 'all' || item.category === currentCategoryFilter;
+      return matchStatus && matchCat;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty-state">Nenhum roteiro encontrado com esses filtros.<br>Use o chat para adicionar novas ideias para vocês!</div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(function(item) {
+      const isDone = item.status === 'done';
+      return (
+        '<div class="item-card ' + (isDone ? 'done' : '') + '">' +
+          '<div class="item-info">' +
+            '<div class="item-title">' + escapeHTML(item.title) + '</div>' +
+            '<div class="item-meta">' +
+              '<span class="cat-tag">' + getCategoryEmoji(item.category) + ' ' + item.category + '</span>' +
+              '<span class="status-tag ' + (isDone ? 'done' : 'pending') + '">' +
+                (isDone ? 'Concluído em ' + item.completedAt : 'Pendente') +
+              '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="item-actions">' +
+            '<button class="btn-icon check ' + (isDone ? 'active' : '') + '" onclick="toggleItemStatus(\'' + item.id + '\')" title="' + (isDone ? 'Desmarcar conclusão' : 'Marcar como concluído') + '">✓</button>' +
+            '<button class="btn-icon edit-date" onclick="promptEditDate(\'' + item.id + '\')" title="Editar data de realização">📅</button>' +
+            '<button class="btn-icon delete" onclick="deleteItem(\'' + item.id + '\')" title="Excluir roteiro">🗑️</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function updateUI() {
+    const total = items.length;
+    const done = items.filter(function(i) { return i.status === 'done'; }).length;
+    const pending = total - done;
+
+    document.getElementById('headerSubtitle').textContent = pending + ' pendente' + (pending !== 1 ? 's' : '') + ' • ' + done + ' concluído' + (done !== 1 ? 's' : '');
+    document.getElementById('totalBadge').textContent = total;
+    renderItemsList();
+  }
+
+  function openReportModal() {
+    const total = items.length;
+    const done = items.filter(function(i) { return i.status === 'done'; }).length;
+    const pendingItems = items.filter(function(i) { return i.status === 'pending'; });
+    const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statPending').textContent = pendingItems.length;
+    document.getElementById('statPercent').textContent = percent + '%';
+
+    const categories = ['Filme', 'Série', 'Restaurante', 'Passeio/Lugar', 'Outro'];
+
+    const catSummaryEl = document.getElementById('categoryStatsSummary');
+    catSummaryEl.innerHTML = categories.map(function(cat) {
+      const count = items.filter(function(i) { return i.category === cat; }).length;
+      return '<span class="cat-pill-stat">' + getCategoryEmoji(cat) + ' ' + cat + ': <strong>' + count + '</strong></span>';
+    }).join('');
+
+    const preview = document.getElementById('reportPreviewContent');
+    if (pendingItems.length === 0) {
+      preview.innerHTML = '<h3>⏳ O que falta fazer</h3><p style="color:var(--text-muted)">Tudo em dia! Vocês não têm nenhum roteiro pendente no momento.</p>';
+    } else {
+      let groupsHTML = '<h3><span>⏳ O que ainda falta fazer</span><span>' + pendingItems.length + ' itens</span></h3>';
+
+      categories.forEach(function(cat) {
+        const catItems = pendingItems.filter(function(i) { return i.category === cat; });
+        if (catItems.length > 0) {
+          groupsHTML +=
+            '<div class="report-group">' +
+              '<strong>' + getCategoryEmoji(cat) + ' ' + cat + ' (' + catItems.length + ')</strong>' +
+              '<ul>' +
+                catItems.map(function(i) { return '<li>' + escapeHTML(i.title) + '</li>'; }).join('') +
+              '</ul>' +
+            '</div>';
+        }
+      });
+      preview.innerHTML = groupsHTML;
+    }
+
+    document.getElementById('reportModal').classList.add('open');
+  }
+
+  function closeReportModal() {
+    document.getElementById('reportModal').classList.remove('open');
+  }
+
+  function closeReportModalOnBackdrop(e) {
+    if (e.target.id === 'reportModal') closeReportModal();
+  }
+
+  function copyPendingReport() {
+    const pendingItems = items.filter(function(i) { return i.status === 'pending'; });
+    if (pendingItems.length === 0) {
+      alert('Não há itens pendentes para copiar!');
+      return;
+    }
+
+    const categories = ['Filme', 'Série', 'Restaurante', 'Passeio/Lugar', 'Outro'];
+    let text = '❤️ NOSSOS ROTEIROS — O QUE FALTA FAZER (' + pendingItems.length + ')\n\n';
+
+    categories.forEach(function(cat) {
+      const catItems = pendingItems.filter(function(i) { return i.category === cat; });
+      if (catItems.length > 0) {
+        text += getCategoryEmoji(cat) + ' ' + cat.toUpperCase() + ':\n';
+        catItems.forEach(function(i) {
+          text += '• ' + i.title + '\n';
+        });
+        text += '\n';
+      }
+    });
+
+    navigator.clipboard.writeText(text.trim()).then(function() {
+      alert('Lista pendente copiada! Agora é só colar no WhatsApp.');
+    });
+  }
+
+  function exportToExcel() {
+    if (typeof XLSX === 'undefined') {
+      alert('A biblioteca de Excel precisa de conexão com a internet para carregar. Verifique sua rede e recarregue a página.');
+      return;
+    }
+    if (items.length === 0) {
+      alert('Adicione pelo menos um roteiro antes de exportar a planilha.');
+      return;
+    }
+
+    const rows = items.map(function(item) {
+      return {
+        'Item': item.title,
+        'Categoria': item.category,
+        'Status (Pendente / Concluído)': item.status === 'done' ? 'Concluído' : 'Pendente',
+        'Data de Cadastro': item.createdAt,
+        'Data de Conclusão': item.completedAt || '-'
+      };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+    worksheet['!cols'] = [
+      { wch: 35 },
+      { wch: 18 },
+      { wch: 28 },
+      { wch: 18 },
+      { wch: 18 }
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Nossos Roteiros');
+    XLSX.writeFile(workbook, 'Nossos_Roteiros_' + formatDateBR().replace(/\//g, '-') + '.xlsx');
+  }
+
+  function exportJSON() {
+    const dataStr = JSON.stringify(items, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'backup_roteiros_' + formatDateBR().replace(/\//g, '-') + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (!Array.isArray(imported)) throw new Error('Formato inválido');
+
+        let addedCount = 0;
+        imported.forEach(function(imp) {
+          if (imp.title && !items.some(function(curr) { return normalizeText(curr.title) === normalizeText(imp.title); })) {
+            items.push({
+              id: imp.id || (Date.now() + Math.random()).toString(),
+              title: imp.title,
+              category: imp.category || 'Outro',
+              status: imp.status === 'done' ? 'done' : 'pending',
+              createdAt: imp.createdAt || formatDateBR(),
+              completedAt: imp.completedAt || ''
+            });
+            addedCount++;
+          }
+        });
+
+        saveItems();
+        closeReportModal();
+        addBotMessage('📥 Backup importado! <strong>' + addedCount + '</strong> novo(s) roteiro(s) adicionado(s) sem duplicar os existentes.');
+      } catch (err) {
+        alert('Erro ao ler o arquivo de backup. Verifique se é um arquivo .json válido exportado pelo app.');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  init();
+</script>
+</body>
+</html>
